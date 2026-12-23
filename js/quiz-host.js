@@ -589,7 +589,7 @@
       state.brokerId = saved.brokerId || "";
     } else {
       state.pin = makePin();
-      state.phase = "lobby";
+      state.phase = "boot";
     }
     render();
     try {
@@ -609,6 +609,7 @@
         c.on("connect", sub);
         sub();
       });
+      if (state.phase === "boot") state.phase = "lobby";
       publishState();
       setInterval(() => {
         if (clients.some((c) => c.connected) || (client && client.connected)) publishState();
