@@ -96,6 +96,20 @@
     return mission.materials.find((m) => m.id === id);
   }
 
+  function hookGallery(mission) {
+    const images = mission.hookImages || [];
+    if (!images.length) return "";
+    return `<div class="hook-gallery">${images
+      .map((im) => illust(im.src, im.emoji, "scene-illust", im.alt))
+      .join("")}</div>`;
+  }
+
+  function revealVisual(mission) {
+    const im = mission.revealImage;
+    if (im) return illust(im.src, im.emoji, "scene-illust", im.alt);
+    return illust(mission.steps[mission.steps.length - 1].image, mission.emoji, "scene-illust", mission.title);
+  }
+
   function sceneVisual(mission, step) {
     if (step.image) {
       return illust(step.image, step.emoji || mission.emoji, "scene-illust", step.title);
@@ -161,7 +175,7 @@
       const done = !!state.completed[m.id];
       const status = done ? S.map.done : unlocked ? S.map.open : S.map.locked;
       return `<button class="map-node ${done ? "is-done" : ""} ${unlocked ? "is-open" : ""}" data-id="${m.id}" ${unlocked ? "" : "disabled"}>
-        <div class="map-orb">${done ? "🏅" : m.emoji}</div>
+        <div class="map-orb">${done ? `<img src="${S.badgeArt.src}" alt="${escapeHtml(m.badge)}" onerror="imgFallback(this)"><span class="illust-fallback">🏅</span>` : m.emoji}</div>
         <div>
           <strong>משימה ${m.id}: ${escapeHtml(m.title)}</strong>
           <div class="map-meta">${escapeHtml(m.short)} · ${escapeHtml(status)}</div>
@@ -200,6 +214,7 @@
       <h2 class="section-title">${escapeHtml(mission.title)}</h2>
       <p class="lead"><strong>${escapeHtml(mission.question)}</strong></p>
       <p class="lead">${escapeHtml(mission.hook)}</p>
+      ${hookGallery(mission)}
       ${mission.studentVideo ? studentVideoBlock(mission.studentVideo) : `<div class="video-slot">${escapeHtml(S.videoPlaceholder)}</div>`}
       ${mission.pleiades ? pleiadesBlock() : ""}
       <div class="btn-row">
@@ -607,7 +622,7 @@
     app.innerHTML = `<section class="screen glass" style="padding:18px">
       <p class="kicker">משימה ${mission.id} · גילוי</p>
       <h2 class="section-title">${escapeHtml(S.revealTitle)}</h2>
-      ${illust(mission.steps[mission.steps.length - 1].image, mission.emoji, "scene-illust", mission.title)}
+      ${revealVisual(mission)}
       <div class="hyp-card"><strong>${escapeHtml(S.yourHypothesis)}:</strong> ${escapeHtml(hypothesisLabel(mission, ms))}</div>
       <p class="lead">${escapeHtml(mission.reveal.explanation)}</p>
       <div class="space-card"><strong>${escapeHtml(S.spaceLinkTitle)}</strong><p>${escapeHtml(mission.reveal.space)}</p></div>
@@ -660,6 +675,7 @@
         </div>
       </div>
       <div class="glass certificate" id="cert">
+        ${illust(S.badgeArt.src, S.badgeArt.emoji, "badge-illust", S.badgeArt.alt)}
         <div class="kicker">${escapeHtml(S.org)}</div>
         <h2>${escapeHtml(S.certificateTitle)}</h2>
         <p>ניתנת לקבוצה</p>
@@ -676,6 +692,7 @@
     document.getElementById("btn-print-cert").onclick = () => {
       printRoot.hidden = false;
       printRoot.innerHTML = `<div class="print-sheet certificate print-cert">
+        <img src="${S.badgeArt.src}" alt="" style="width:120px;height:120px;object-fit:contain;background:#0b1430;border-radius:50%">
         <p>${escapeHtml(S.org)}</p>
         <h1>${escapeHtml(S.certificateTitle)}</h1>
         <p>ניתנת לקבוצה</p>
