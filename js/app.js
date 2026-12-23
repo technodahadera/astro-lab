@@ -422,6 +422,14 @@
       body = `<div class="choices">${mission.observation.choices
         .map((c) => `<button class="choice ${obs.choice === c.id ? "is-on" : ""}" data-v="${c.id}">${escapeHtml(c.text)}</button>`)
         .join("")}</div>`;
+    } else if (type === "streams-text") {
+      body = `<div class="choices">${mission.observation.choices
+        .map((c) => `<button class="choice ${obs.choice === c.id ? "is-on" : ""}" data-group="streams" data-v="${c.id}">${escapeHtml(c.text)}</button>`)
+        .join("")}</div>
+        <p class="lead" style="margin-top:14px">${escapeHtml(mission.observation.strongestPrompt)}</p>
+        <div class="choices">${mission.observation.strongest
+          .map((c) => `<button class="choice ${obs.strongest === c.id ? "is-on" : ""}" data-group="strongest" data-v="${c.id}">${escapeHtml(c.text)}</button>`)
+          .join("")}</div>`;
     } else if (type === "mass-volume") {
       body = `<div class="stat-grid">
         <div class="field"><label>${escapeHtml(mission.observation.beforeC)}</label><input id="beforeC" type="number" min="0" step="0.1" value="${escapeHtml(obs.beforeC || "")}"></div>
@@ -464,6 +472,7 @@
     app.querySelectorAll(".choice").forEach((btn) => {
       btn.onclick = () => {
         if (type === "yesno-text") ms.observation.yesno = btn.dataset.v;
+        else if (btn.dataset.group === "strongest") ms.observation.strongest = btn.dataset.v;
         else ms.observation.choice = btn.dataset.v;
         save();
         renderObserve(mission);
@@ -521,7 +530,7 @@
   function observationReady(mission, obs) {
     const type = mission.observation.type;
     if (type === "yesno-text") return !!obs.yesno;
-    if (type === "choice-text" || type === "skewer-compare") return !!obs.choice;
+    if (type === "choice-text" || type === "skewer-compare" || type === "streams-text") return !!obs.choice;
     if (type === "mass-volume") return obs.beforeC && obs.afterC && obs.beforeM && obs.afterM;
     if (type === "resolution-table") return (obs.rows || []).some((r) => r.d && r.seen && r.actual);
     return true;
