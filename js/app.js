@@ -14,6 +14,7 @@
     missionId: 1,
     stepIndex: 0,
     unlockAll: false,
+    passwordUnlocked: {},
     completed: {},
     missions: {}
   });
@@ -69,7 +70,18 @@
 
   function isUnlocked(id) {
     if (state.unlockAll || id === 1) return true;
+    return !!(state.passwordUnlocked && state.passwordUnlocked[id]);
+  }
+
+  function canTryPassword(id) {
+    if (id <= 1 || isUnlocked(id)) return false;
+    if (state.unlockAll) return false;
     return !!state.completed[id - 1];
+  }
+
+  async function sha256Hex(text) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
   }
 
   function allDone() {
@@ -121,14 +133,6 @@
       .join("")}</div>`;
   }
 
-  function studentVideoBlock(url) {
-    const yt = String(url).match(/(?:youtu\.be\/|v=)([^&?/]+)/);
-    const dr = String(url).match(/\/d\/([^/]+)/);
-    if (yt) return `<iframe class="video-frame" src="https://www.youtube.com/embed/${yt[1]}" allowfullscreen title="סרטון"></iframe>`;
-    if (dr) return `<iframe class="video-frame" src="https://drive.google.com/file/d/${dr[1]}/preview" allowfullscreen title="סרטון"></iframe>`;
-    return `<p><a class="chip-link" href="${escapeHtml(url)}" target="_blank" rel="noopener">לסרטון</a></p>`;
-  }
-
   function header(mission) {
     topbar.hidden = false;
     topMission.textContent = mission ? mission.title : S.title;
@@ -173,8 +177,9 @@
     const nodes = S.missions.map((m) => {
       const unlocked = isUnlocked(m.id);
       const done = !!state.completed[m.id];
+      const tryPass = canTryPassword(m.id);
       const status = done ? S.map.done : unlocked ? S.map.open : S.map.locked;
-      return `<button class="map-node ${done ? "is-done" : ""} ${unlocked ? "is-open" : ""}" data-id="${m.id}" ${unlocked ? "" : "disabled"}>
+      return `<button class="map-node ${done ? "is-done" : ""} ${unlocked ? "is-open" : ""}" data-id="${m.id}" ${unlocked || tryPass ? "" : "disabled"}>
         <div class="map-orb">${done ? `<img src="${S.badgeArt.src}" alt="${escapeHtml(m.badge)}" onerror="imgFallback(this)"><span class="illust-fallback">🏅</span>` : m.emoji}</div>
         <div>
           <strong>משימה ${m.id}: ${escapeHtml(m.title)}</strong>
@@ -188,13 +193,20 @@
       : "";
     app.innerHTML = `<section class="screen">
       <h2 class="section-title">${escapeHtml(S.map.title)}</h2>
-      <p class="lead">שלום ${escapeHtml(state.groupName)}! התקדמו במסע לפי הסדר. כל משימה פותחת את הבאה.</p>
+      <p class="lead">שלום ${escapeHtml(state.groupName)}! התקדמו במסע לפי הסדר. המשימה הבאה נפתחת רק עם הסיסמה שהמורה ייתן.</p>
       <div class="map-path">${nodes}</div>
       <div class="btn-row">${cert}</div>
     </section>`;
     app.querySelectorAll(".map-node").forEach((btn) => {
       btn.onclick = () => {
         const id = Number(btn.dataset.id);
+        if (!isUnlocked(id)) {
+          if (canTryPassword(id)) {
+            state.missionId = id;
+            go("unlock");
+          }
+          return;
+        }
         state.missionId = id;
         const ms = missionState(id);
         if (state.completed[id]) go("reveal");
@@ -215,7 +227,6 @@
       <p class="lead"><strong>${escapeHtml(mission.question)}</strong></p>
       <p class="lead">${escapeHtml(mission.hook)}</p>
       ${hookGallery(mission)}
-      ${mission.studentVideo ? studentVideoBlock(mission.studentVideo) : `<div class="video-slot">${escapeHtml(S.videoPlaceholder)}</div>`}
       ${mission.pleiades ? pleiadesBlock() : ""}
       <div class="btn-row">
         <button class="btn btn-ghost" id="btn-back">למפה</button>
@@ -664,11 +675,71 @@
     </section>`;
     document.getElementById("btn-map2").onclick = () => go("map");
     document.getElementById("btn-next").onclick = () => {
-      if (next) {
-        state.missionId = next.id;
-        go("hook");
-      } else go("finale");
+      if (!next) {
+        go("finale");
+        return;
+      }
+      state.missionId = next.id;
+      if (isUnlocked(next.id)) go("hook");
+      else go("unlock");
     };
+  }
+
+  function renderUnlock() {
+    const targetId = state.missionId;
+    const mission = missionById(targetId);
+    if (!mission || isUnlocked(targetId)) {
+      if (mission && isUnlocked(targetId)) go("hook");
+      else go("map");
+      return;
+    }
+    if (!canTryPassword(targetId)) {
+      go("map");
+      return;
+    }
+    header(mission);
+    topMission.textContent = "משימה נעולה";
+    app.innerHTML = `<section class="screen glass lock-card" id="lock-card" style="padding:22px;text-align:center">
+      <div class="lock-orb" aria-hidden="true">🔒</div>
+      <h2 class="section-title">${escapeHtml(S.lockTitle)}</h2>
+      <p class="lead">משימה ${mission.id}: ${escapeHtml(mission.title)}</p>
+      <div class="field">
+        <label for="unlock-pass">${escapeHtml(S.lockPlaceholder)}</label>
+        <input id="unlock-pass" type="text" autocomplete="off" maxlength="40" placeholder="${escapeHtml(S.lockPlaceholder)}">
+      </div>
+      <p class="lock-error" id="lock-error" hidden>${escapeHtml(S.lockError)}</p>
+      <div class="btn-row" style="justify-content:center">
+        <button class="btn btn-ghost" id="btn-back">למפה</button>
+        <button class="btn btn-gold" id="btn-unlock">${escapeHtml(S.lockButton)}</button>
+      </div>
+    </section>`;
+    const input = document.getElementById("unlock-pass");
+    const err = document.getElementById("lock-error");
+    async function tryUnlock() {
+      const value = input.value.trim();
+      const hash = await sha256Hex(value);
+      if (hash !== S.unlockHashes[targetId]) {
+        err.hidden = false;
+        input.focus();
+        input.select();
+        return;
+      }
+      err.hidden = true;
+      state.passwordUnlocked = state.passwordUnlocked || {};
+      state.passwordUnlocked[targetId] = true;
+      save();
+      const card = document.getElementById("lock-card");
+      card.classList.add("is-unlocked");
+      card.querySelector(".lock-orb").textContent = "🔓";
+      card.querySelector(".section-title").textContent = S.lockSuccess;
+      setTimeout(() => go("hook"), 900);
+    }
+    document.getElementById("btn-back").onclick = () => go("map");
+    document.getElementById("btn-unlock").onclick = tryUnlock;
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") tryUnlock();
+    });
+    input.focus();
   }
 
   function renderFinale() {
@@ -832,6 +903,7 @@
     if (!state.groupName) return renderOpening();
     if (screen === "map") return renderMap();
     if (screen === "finale") return renderFinale();
+    if (screen === "unlock") return renderUnlock();
     if (!isUnlocked(mission.id) && screen !== "map") return renderMap();
     if (screen === "hook") return renderHook(mission);
     if (screen === "hypothesis") return renderHypothesis(mission);

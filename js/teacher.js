@@ -69,6 +69,13 @@
     }
   }
 
+  const TEACHER_PASSWORDS = [
+    { to: 2, from: 1, password: "מסלול" },
+    { to: 3, from: 2, password: "שמש" },
+    { to: 4, from: 3, password: "ננס" },
+    { to: 5, from: 4, password: "כוכב" }
+  ];
+
   function render() {
     const progress = load();
     const url = studentUrl();
@@ -76,12 +83,20 @@
       <section class="screen glass teacher-card">
         <p class="kicker">למורה בלבד</p>
         <h1 class="section-title">יומן משימות האסטרונאוט</h1>
-        <p class="lead">מערך מס׳ 19 – אסטרונומיה במעבדה. כאן מטרות, תשובות, בטיחות והסרטונים המקוריים. התלמידים רואים רק כרטיס "סרטון יתווסף בקרוב".</p>
+        <p class="lead">מערך מס׳ 19 – אסטרונומיה במעבדה. כאן מטרות, תשובות, בטיחות והסרטונים המקוריים. אחרי כל פעילות מקרינים סיכום במסך הכיתה, דנים, ואז נותנים לתלמידים את הסיסמה לפתיחת המשימה הבאה.</p>
         <div class="btn-row">
           <button class="btn btn-gold" id="btn-unlock">פתיחת כל המשימות במכשיר זה</button>
           <button class="btn btn-ghost" id="btn-reset">איפוס התקדמות</button>
         </div>
-        <p class="muted" id="unlock-status">${progress.unlockAll ? "כל המשימות פתוחות במכשיר זה." : "המשימות נפתחות אצל התלמידים לפי הסדר."}</p>
+        <p class="muted" id="unlock-status">${progress.unlockAll ? "כל המשימות פתוחות במכשיר זה." : "המשימות נפתחות אצל התלמידים רק עם סיסמת המעבר."}</p>
+      </section>
+
+      <section class="screen glass teacher-card">
+        <h2>סיסמאות מעבר בין משימות</h2>
+        <p class="lead">אחרי הסיכום והדיון, אמרו לכיתה את הסיסמה. התלמידים מקלידים אותה כדי לפתוח את המשימה הבאה.</p>
+        <ul>
+          ${TEACHER_PASSWORDS.map((p) => `<li>ממשימה ${p.from} למשימה ${p.to}: <strong>${escapeHtml(p.password)}</strong></li>`).join("")}
+        </ul>
       </section>
 
       <section class="screen glass teacher-card">
@@ -132,6 +147,7 @@
         missions: {}
       }, load());
       data.unlockAll = true;
+      data.passwordUnlocked = { 2: true, 3: true, 4: true, 5: true };
       save(data);
       document.getElementById("unlock-status").textContent = "כל המשימות פתוחות במכשיר זה.";
     };
