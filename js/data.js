@@ -60,6 +60,11 @@ window.SITE = {
       hook: "רבים חושבים שהם רחוקים מכדור הארץ ולכן אין שם כוח משיכה. אבל תחנת החלל נמצאת רק כ־400 עד 600 ק״מ מעלינו. במרחק כזה הכבידה של כדור הארץ עדיין כמעט מלאה — כ־90% ממה שאנחנו מרגישים על הקרקע. אז מה בכל זאת גורם להם לרחף?",
       video: "https://drive.google.com/file/d/1F5amJO7nw-tZJ5HkXR7fiwIavBsysXT1/view?usp=sharing",
       studentVideo: null,
+      hookImages: [
+        { src: "img/s1-iss.png", emoji: "🛰️", alt: "אסטרונאוטים מרחפים בתחנת החלל" },
+        { src: "img/s1-drop.png", emoji: "🪂", alt: "בקבוק בנפילה חופשית" }
+      ],
+      revealImage: { src: "img/s1-iss.png", emoji: "🛰️", alt: "תחנת החלל" },
       hypotheses: [
         { id: "a", text: "הם רחוקים מכדור הארץ, ולכן אין שם כוח משיכה." },
         { id: "b", text: "הם נמצאים בנפילה חופשית מתמדת יחד עם התחנה." },
@@ -145,6 +150,7 @@ window.SITE = {
       hook: "השמש מייצרת אנרגיה עמוק בליבה, בהיתוך גרעיני. האנרגיה צריכה לעבור מסע ארוך עד פני השמש. איך היא עושה את זה?",
       video: "https://drive.google.com/file/d/1jSsdEAOuroz10kBK6G4k1HLv7_PzPsE3/view?usp=sharing",
       studentVideo: null,
+      revealImage: { src: "img/s2-sun.png", emoji: "☀️", alt: "מבנה השמש" },
       printSpiral: true,
       hypotheses: [
         { id: "a", text: "החום קופץ מיד מהליבה אל פני השמש, בלי עיכוב." },
@@ -235,6 +241,7 @@ window.SITE = {
       hook: "כשכוכב כמו השמש מסיים את הדלק הגרעיני, הוא עלול לקרוס. הצפיפות במרכז עולה מאוד, והלחץ נעשה עצום. איך אורז במבחנה יכול להראות לנו קשר בין צפיפות ללחץ?",
       video: "https://youtu.be/Puhvz4_Yj00",
       studentVideo: null,
+      revealImage: { src: "img/s3-dwarf.png", emoji: "⚪", alt: "ננס לבן" },
       hypotheses: [
         { id: "a", text: "אין קשר — אורז הוא רק דגם של כוכב, בלי פיזיקה." },
         { id: "b", text: "ככל שהאורז צפוף יותר, הוא לוחץ חזק יותר על השיפוד." },
@@ -321,6 +328,7 @@ window.SITE = {
       hook: "ננס לבן הוא שארית של כוכב שקרס. הוא קטן מאוד, אבל המסה שלו עדיין גדולה. האם כשמועכים משהו, גם החומר עצמו נעלם?",
       video: null,
       studentVideo: null,
+      revealImage: { src: "img/s4-collapse.png", emoji: "⚪", alt: "קריסת כוכב" },
       hypotheses: [
         { id: "a", text: "גם הנפח וגם המסה יקטנו באותה מידה." },
         { id: "b", text: "הנפח יקטן מאוד, והמסה תישאר כמעט זהה." },
@@ -409,6 +417,10 @@ window.SITE = {
       hook: "המורה מציג בסטלריום את קבוצת כימה — הפליאדות — ושואל: כמה כוכבים יש בקבוצה? השם העממי הוא \"שבע האחיות\". האם באמת יש שם רק שבעה כוכבים?",
       video: null,
       studentVideo: null,
+      hookImages: [
+        { src: "img/s5-pleiades.png", emoji: "✨", alt: "הפליאדות" }
+      ],
+      revealImage: { src: "img/s5-pleiades.png", emoji: "✨", alt: "הפליאדות" },
       pleiades: true,
       hypotheses: [
         { id: "a", text: "יש בדיוק שבעה כוכבים, כמו בשם העתיק." },
