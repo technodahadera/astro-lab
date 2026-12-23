@@ -92,6 +92,15 @@
       </section>
 
       <section class="screen glass teacher-card">
+        <h2>חידון סיכום חי</h2>
+        <p class="lead">בסוף מפגש 11 מקרינים את מסך המנחה. התלמידים סורקים את קוד ה־QR או נכנסים עם קוד המשחק, ועונים מהטלפון.</p>
+        <div class="btn-row">
+          <a class="btn btn-gold" href="quiz-host.html">פתיחת חידון המנחה</a>
+          <a class="btn btn-ghost" href="quiz.html">דף הצטרפות לתלמידים</a>
+        </div>
+      </section>
+
+      <section class="screen glass teacher-card">
         <h2>סיסמאות מעבר בין משימות</h2>
         <p class="lead">אחרי הסיכום והדיון, אמרו לכיתה את הסיסמה. התלמידים מקלידים אותה כדי לפתוח את המשימה הבאה.</p>
         <ul>
