@@ -13,7 +13,7 @@ window.SITE = {
     story: [
       "אתם צוערים וצוערות באקדמיית האסטרונאוטים של טכנודע.",
       "המעבדה היא בסיס האימונים שלכם. כאן בודקים שאלות אמיתיות על חלל, כוכבים ואור — עם ניסויים שאפשר לגעת בהם.",
-      "חמש משימות מחכות לכם. כל משימה שנפתרת פותחת את הבאה, ומעניקה תג.",
+      "חמש משימות מחכות לכם. אחרי כל משימה המורה ייתן סיסמה שפותחת את המשימה הבאה, וכל משימה מעניקה תג.",
       "בסוף המסע תקבלו תעודת צוער/ת אסטרונאוט."
     ],
     groupLabel: "שם הקבוצה",
@@ -23,13 +23,23 @@ window.SITE = {
   },
   map: {
     title: "מפת המשימות",
-    locked: "נעול — סיימו קודם את המשימה הקודמת",
+    locked: "נעול — הקלידו את סיסמת המורה",
     done: "הושלם",
     open: "פתוח",
     certificate: "תעודת צוער/ת אסטרונאוט"
   },
-  videoPlaceholder: "סרטון יתווסף בקרוב",
   materialsContinue: "כל הציוד אצלנו — ממשיכים",
+  lockTitle: "המשימה הבאה נעולה – הקלידו את הסיסמה שהמורה ייתן לכם",
+  lockPlaceholder: "הסיסמה מהמורה",
+  lockButton: "פותחים את המשימה",
+  lockError: "הסיסמה לא נכונה, נסו שוב",
+  lockSuccess: "המשימה נפתחה!",
+  unlockHashes: {
+    2: "c1de1f55a0b851d01a41dc039820b647b2ae91239b361823ead9f9bad09cba2a",
+    3: "bd9f7fa5ff6e0e3b1d59bc09f26222f2e3914f677a416ed67d3f8b178cec41e2",
+    4: "0497fd11bfacbb52feed6ddb07a4a3004319599e23c00fdee742903cc7c1409e",
+    5: "a5b9f00c07a61158e1ecffab19f341050fcbf1e56ea6941d7fa654e8108b5d47"
+  },
   materialsCheck: "יש לנו ✓",
   teacherOnly: "למורה בלבד",
   stepDone: "עשיתי ✓",
@@ -59,7 +69,6 @@ window.SITE = {
       question: "מדוע במעבורת או בתחנת החלל הבינלאומית האסטרונאוטים מרחפים?",
       hook: "רבים חושבים שהם רחוקים מכדור הארץ ולכן אין שם כוח משיכה. אבל תחנת החלל נמצאת רק כ־400 עד 600 ק״מ מעלינו. במרחק כזה הכבידה של כדור הארץ עדיין כמעט מלאה — כ־90% ממה שאנחנו מרגישים על הקרקע. אז מה בכל זאת גורם להם לרחף?",
       video: "https://drive.google.com/file/d/1F5amJO7nw-tZJ5HkXR7fiwIavBsysXT1/view?usp=sharing",
-      studentVideo: null,
       hookImages: [
         { src: "img/s1-iss.png", emoji: "🛰️", alt: "אסטרונאוטים מרחפים בתחנת החלל" },
         { src: "img/s1-drop.png", emoji: "🪂", alt: "בקבוק בנפילה חופשית" }
@@ -158,7 +167,6 @@ window.SITE = {
       question: "כיצד חום השמש עובר ממקום למקום?",
       hook: "השמש מייצרת אנרגיה עמוק בליבה, בהיתוך גרעיני. האנרגיה צריכה לעבור מסע ארוך עד פני השמש. איך היא עושה את זה?",
       video: "https://drive.google.com/file/d/1jSsdEAOuroz10kBK6G4k1HLv7_PzPsE3/view?usp=sharing",
-      studentVideo: null,
       revealImage: { src: "img/s2-sun.png", emoji: "☀️", alt: "מבנה השמש" },
       printSpiral: true,
       hypotheses: [
@@ -249,7 +257,6 @@ window.SITE = {
       question: "מה הקשר בין ננס לבן לאורז בתוך מבחנה?",
       hook: "כשכוכב כמו השמש מסיים את הדלק הגרעיני, הוא עלול לקרוס. הצפיפות במרכז עולה מאוד, והלחץ נעשה עצום. איך אורז במבחנה יכול להראות לנו קשר בין צפיפות ללחץ?",
       video: "https://youtu.be/Puhvz4_Yj00",
-      studentVideo: null,
       revealImage: { src: "img/s3-dwarf.png", emoji: "⚪", alt: "ננס לבן" },
       hypotheses: [
         { id: "a", text: "אין קשר — אורז הוא רק דגם של כוכב, בלי פיזיקה." },
@@ -336,7 +343,6 @@ window.SITE = {
       question: "מה קורה לנפח ולמסה כשכוכב קורס?",
       hook: "ננס לבן הוא שארית של כוכב שקרס. הוא קטן מאוד, אבל המסה שלו עדיין גדולה. האם כשמועכים משהו, גם החומר עצמו נעלם?",
       video: null,
-      studentVideo: null,
       revealImage: { src: "img/s4-collapse.png", emoji: "⚪", alt: "קריסת כוכב" },
       hypotheses: [
         { id: "a", text: "גם הנפח וגם המסה יקטנו באותה מידה." },
@@ -425,7 +431,6 @@ window.SITE = {
       question: "כמה כוכבים יש בפליאדות, ולמה הקדמונים ראו רק כשבע?",
       hook: "המורה מציג בסטלריום את קבוצת כימה — הפליאדות — ושואל: כמה כוכבים יש בקבוצה? השם העממי הוא \"שבע האחיות\". האם באמת יש שם רק שבעה כוכבים?",
       video: null,
-      studentVideo: null,
       hookImages: [
         { src: "img/s5-pleiades.png", emoji: "✨", alt: "הפליאדות" }
       ],
