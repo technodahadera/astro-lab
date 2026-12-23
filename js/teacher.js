@@ -1,0 +1,180 @@
+(function () {
+  const S = window.SITE;
+  const KEY = S.storageKey;
+  const root = document.getElementById("teacher-app");
+
+  function load() {
+    try {
+      return JSON.parse(localStorage.getItem(KEY) || "{}");
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function save(data) {
+    localStorage.setItem(KEY, JSON.stringify(data));
+  }
+
+  function escapeHtml(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function driveId(url) {
+    const m = String(url).match(/\/d\/([^/]+)/);
+    return m ? m[1] : null;
+  }
+
+  function youtubeId(url) {
+    const m = String(url).match(/(?:youtu\.be\/|v=)([^&?/]+)/);
+    return m ? m[1] : null;
+  }
+
+  function videoBlock(url) {
+    if (!url) return `<p class="muted">אין סרטון למשימה זו.</p>`;
+    const yt = youtubeId(url);
+    const dr = driveId(url);
+    let embed = "";
+    if (yt) {
+      embed = `<iframe class="video-frame" src="https://www.youtube.com/embed/${yt}" allowfullscreen title="סרטון"></iframe>`;
+    } else if (dr) {
+      embed = `<iframe class="video-frame" src="https://drive.google.com/file/d/${dr}/preview" allowfullscreen title="סרטון"></iframe>`;
+    }
+    return `${embed}<p><a class="chip-link" href="${escapeHtml(url)}" target="_blank" rel="noopener">פתיחת הסרטון בקישור המקורי</a></p>`;
+  }
+
+  function studentUrl() {
+    const here = location.href.replace(/teacher\.html.*$/, "");
+    if (here.indexOf("http") === 0) return here;
+    return S.studentUrl;
+  }
+
+  function drawQr(el, text) {
+    if (typeof qrcode !== "function") {
+      el.textContent = text;
+      return;
+    }
+    const qr = qrcode(0, "M");
+    qr.addData(text);
+    qr.make();
+    el.innerHTML = qr.createImgTag(6, 8);
+    const img = el.querySelector("img");
+    if (img) {
+      img.alt = "קוד QR לאתר התלמידים";
+      img.style.width = "220px";
+      img.style.height = "220px";
+    }
+  }
+
+  function render() {
+    const progress = load();
+    const url = studentUrl();
+    root.innerHTML = `
+      <section class="screen glass teacher-card">
+        <p class="kicker">למורה בלבד</p>
+        <h1 class="section-title">יומן משימות האסטרונאוט</h1>
+        <p class="lead">מערך מס׳ 19 – אסטרונומיה במעבדה. כאן מטרות, תשובות, בטיחות והסרטונים המקוריים. התלמידים רואים רק כרטיס "סרטון יתווסף בקרוב".</p>
+        <div class="btn-row">
+          <button class="btn btn-gold" id="btn-unlock">פתיחת כל המשימות במכשיר זה</button>
+          <button class="btn btn-ghost" id="btn-reset">איפוס התקדמות</button>
+        </div>
+        <p class="muted" id="unlock-status">${progress.unlockAll ? "כל המשימות פתוחות במכשיר זה." : "המשימות נפתחות אצל התלמידים לפי הסדר."}</p>
+      </section>
+
+      <section class="screen glass teacher-card">
+        <h2>קוד QR לאתר התלמידים</h2>
+        <p class="lead">${escapeHtml(url)}</p>
+        <div class="qr-box" id="qr"></div>
+      </section>
+
+      <section class="screen glass teacher-card">
+        <h2>סטלריום · פליאדות</h2>
+        <p class="lead">${escapeHtml(S.stellarium)}</p>
+      </section>
+
+      ${S.missions.map((m) => `
+        <article class="screen glass teacher-card">
+          <p class="kicker">משימה ${m.id}</p>
+          <h2>${escapeHtml(m.title)}</h2>
+          <p><strong>שאלת חקר:</strong> ${escapeHtml(m.question)}</p>
+          <h3>מטרות</h3>
+          <ul>${m.teacher.goals.map((g) => `<li>${escapeHtml(g)}</li>`).join("")}</ul>
+          <h3>תשובות והסבר</h3>
+          <p>${escapeHtml(m.teacher.answers)}</p>
+          <p>${escapeHtml(m.reveal.explanation)}</p>
+          <div class="space-card"><strong>${escapeHtml(S.spaceLinkTitle)}</strong><p>${escapeHtml(m.reveal.space)}</p></div>
+          <h3>בטיחות</h3>
+          <div class="safety">${escapeHtml(m.teacher.safety)}</div>
+          <h3>הערות למורה</h3>
+          <p>${escapeHtml(m.teacher.notes)}</p>
+          <h3>השערות אפשריות (לא לחשוף מראש)</h3>
+          <ul>${m.hypotheses.map((h) => `<li>${escapeHtml(h.text)}</li>`).join("")}</ul>
+          <h3>חומרים</h3>
+          <ul>${m.materials.map((mat) => `<li>${escapeHtml(mat.name)} — ${escapeHtml(mat.qty)}${mat.teacherOnly ? " · למורה בלבד" : ""}</li>`).join("")}</ul>
+          <h3>סרטון מקורי</h3>
+          ${videoBlock(m.video)}
+        </article>
+      `).join("")}
+    `;
+
+    drawQr(document.getElementById("qr"), url);
+
+    document.getElementById("btn-unlock").onclick = () => {
+      const data = Object.assign({
+        groupName: "",
+        screen: "map",
+        missionId: 1,
+        stepIndex: 0,
+        completed: {},
+        missions: {}
+      }, load());
+      data.unlockAll = true;
+      save(data);
+      document.getElementById("unlock-status").textContent = "כל המשימות פתוחות במכשיר זה.";
+    };
+
+    document.getElementById("btn-reset").onclick = () => {
+      if (!confirm(S.resetConfirm)) return;
+      localStorage.removeItem(KEY);
+      document.getElementById("unlock-status").textContent = "ההתקדמות אופסה במכשיר זה.";
+    };
+  }
+
+  function startStarfield() {
+    const canvas = document.getElementById("starfield");
+    const ctx = canvas.getContext("2d");
+    let stars = [];
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      stars = Array.from({ length: Math.floor((canvas.width * canvas.height) / 4500) }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.4 + 0.2,
+        a: Math.random(),
+        s: Math.random() * 0.015 + 0.003
+      }));
+    }
+    function tick() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      stars.forEach((st) => {
+        st.a += st.s;
+        const alpha = 0.25 + Math.abs(Math.sin(st.a)) * 0.75;
+        ctx.fillStyle = `rgba(220,240,255,${alpha})`;
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      requestAnimationFrame(tick);
+    }
+    window.addEventListener("resize", resize);
+    resize();
+    tick();
+  }
+
+  startStarfield();
+  render();
+})();
