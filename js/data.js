@@ -72,7 +72,7 @@ window.SITE = {
         { id: "d", text: "האוויר בתחנה קל יותר, ולכן הם צפים כמו בבריכה." }
       ],
       materials: [
-        { id: "bottle", name: "בקבוק ליטר וחצי עם 3 חורים (למטה, באמצע ולמעלה) ופקק", qty: "1 לכל 4 משתתפים", img: "img/m-bottle.png", emoji: "🧴" },
+        { id: "bottle", name: "בקבוק ליטר וחצי עם 3 חורים (למטה, באמצע ולמעלה) ופקק", qty: "1 לכל 4 משתתפים", img: "img/m-bottle.png?v=2", emoji: "🧴" },
         { id: "plasticine", name: "פלסטלינה", qty: "חתיכה לכל תלמיד — מספיק לסתימת 3 החורים", img: "img/m-plasticine.png", emoji: "🟣" },
         { id: "phone", name: "טלפון נייד (מומלץ הילוך איטי)", qty: "1 בכל קבוצה", img: "img/m-phone.png", emoji: "📱" }
       ],
@@ -81,7 +81,7 @@ window.SITE = {
           title: "סותמים את שלושת החורים",
           text: "הבקבוק מגיע מוכן עם שלושה חורים: למטה, באמצע ולמעלה. סותמים את שלושת החורים בפלסטלינה.",
           tip: "לחצו היטב על כל פקק פלסטלינה, כדי שהמים לא ידלפו לפני הזמן.",
-          image: "img/s1-fill.png",
+          image: "img/s1-fill.png?v=2",
           emoji: "🟣",
           materials: ["bottle", "plasticine"]
         },
@@ -89,7 +89,7 @@ window.SITE = {
           title: "ממלאים במים",
           text: "ממלאים את הבקבוק במים. אפשר להשאיר את הפקק פתוח.",
           tip: "מלאו מעל כיור, דלי או בחוץ, כדי שהמים לא ירטיבו את המעבדה.",
-          image: "img/s1-fill.png",
+          image: "img/s1-fill.png?v=2",
           emoji: "💧",
           materials: ["bottle"]
         },
